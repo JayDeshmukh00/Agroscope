@@ -121,7 +121,7 @@ const PestIdentifier = () => {
                 return;
             }
 
-            const response = await fetch('/api/diagnose', {
+            const response = await fetch(`${process.env.REACT_APP_API_URL}/api/diagnose`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

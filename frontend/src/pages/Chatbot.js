@@ -36,7 +36,7 @@ const Chatbot = () => {
             const token = localStorage.getItem('token');
             const config = { headers: { 'x-auth-token': token } };
             const body = { message: input, history: messages, language };
-            const res = await axios.post('/api/chat', body, config);
+            const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/chat`, body, config);
             setMessages([...newMessages, { role: 'assistant', content: res.data.reply }]);
         } catch (error) {
             const errorMessage = language === 'hindi' ? 'क्षमा करें, मुझे कनेक्ट करने में समस्या आ रही है।' : "Sorry, I'm having trouble connecting.";

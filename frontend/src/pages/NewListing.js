@@ -14,7 +14,7 @@ const NewListing = () => {
             try {
                 const token = localStorage.getItem('token');
                 const config = { headers: { 'x-auth-token': token } };
-                const res = await axios.get('/api/profile', config);
+                const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/profile`, config);
                 setFormData(prev => ({ ...prev, location: res.data.location }));
             } catch (err) {
                 console.error("Could not fetch profile");
@@ -32,7 +32,7 @@ const NewListing = () => {
         try {
             const token = localStorage.getItem('token');
             const config = { headers: { 'x-auth-token': token } };
-            await axios.post('/api/marketplace', formData, config);
+            await axios.post(`${process.env.REACT_APP_API_URL}/api/marketplace`, formData, config);
             navigate('/marketplace');
         } catch (err) {
             setError('Could not create listing. Please try again.');

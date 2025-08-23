@@ -12,7 +12,7 @@ const Signup = ({ setIsAuthenticated }) => {
     const onSubmit = async e => {
         e.preventDefault();
         try {
-            const res = await axios.post('/auth/signup', formData);
+            const res = await axios.post(`${process.env.REACT_APP_API_URL}/auth/signup`, formData);
             localStorage.setItem('token', res.data.token);
             setIsAuthenticated(true);
             navigate('/dashboard');

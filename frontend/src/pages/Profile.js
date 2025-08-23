@@ -11,7 +11,7 @@ const Profile = () => {
             try {
                 const token = localStorage.getItem('token');
                 const config = { headers: { 'x-auth-token': token } };
-                const res = await axios.get('/api/profile', config);
+                const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/profile`, config);
                 setFormData(res.data);
             } finally {
                 setLoading(false);
@@ -29,7 +29,7 @@ const Profile = () => {
             const token = localStorage.getItem('token');
             const config = { headers: { 'x-auth-token': token } };
             const body = { name: formData.name, location: formData.location };
-            await axios.put('/api/profile', body, config);
+            await axios.put(`${process.env.REACT_APP_API_URL}/api/profile`, body, config);
             setSuccess('Profile updated successfully!');
         } catch (err) {
             console.error(err);
