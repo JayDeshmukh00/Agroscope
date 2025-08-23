@@ -103,8 +103,90 @@ router.post('/chat', auth, async (req, res) => {
     }
 });
 
+// @route   POST /api/diagnose
+// @desc    Get an AI-powered pest/disease diagnosis
+// @access  Private
+router.post('/diagnose', auth, async (req, res) => {
+    const { crop, query, severity, location, image } = req.body;
 
-// ... (rest of the routes for marketplace, profile, etc. remain the same) ...
+    if (!crop || !query || !location || !severity) {
+        return res.status(400).json({ error: 'Crop, query, severity, and location are required.' });
+    }
+
+    try {
+        // Step 1: Fetch live weather data for the user's location
+        const weatherApiKey = process.env.OPENWEATHERMAP_API_KEY;
+        const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${weatherApiKey}&units=metric`;
+        const weatherResponse = await axios.get(weatherUrl);
+        const weather = {
+            temp: weatherResponse.data.main.temp,
+            humidity: weatherResponse.data.main.humidity,
+            description: weatherResponse.data.weather[0].description,
+            windSpeed: weatherResponse.data.wind.speed,
+        };
+
+        // Step 2: Build the detailed prompt for the Groq API
+        const prompt = `
+        You are an expert agronomist providing a diagnosis for a farmer.
+        Analyze the following information and provide a structured JSON response.
+
+        **Farmer's Input:**
+        - Crop: ${crop}
+        - Problem Description: "${query}"
+        - Severity: ${severity}
+        ${image ? "- Image Provided: Yes" : ""}
+
+        **Live Weather Context (${location}):**
+        - Condition: ${weather.description}
+        - Temperature: ${weather.temp}°C
+        - Humidity: ${weather.humidity}%
+        - Wind Speed: ${weather.windSpeed} m/s
+
+        **Your Task:**
+        Based on all context, diagnose the problem. High humidity favors fungal diseases.
+        Give a specific, non-generic diagnosis.
+
+        **Provide your response in a single, clean JSON object with the following keys, ensuring every key is present:**
+        "name": (string),
+        "confidence": (string),
+        "probable_cause": (string),
+        "immediate_actions": (string),
+        "long_term_strategy": (string),
+        "organic_advisory": (string),
+        "chemical_advisory": (string)
+        `;
+
+        // Step 3: Call the Groq API
+        const chatCompletion = await groq.chat.completions.create({
+            messages: [
+                {
+                    role: 'system',
+                    content: 'You are an expert agronomist. Your task is to return a diagnosis in a structured JSON format. Ensure all keys are present in your response. Do not include any text outside of the JSON object.'
+                },
+                {
+                    role: 'user',
+                    content: prompt,
+                },
+            ],
+            model: 'llama3-8b-8192',
+            response_format: { type: 'json_object' },
+        });
+
+        const aiDiagnosis = JSON.parse(chatCompletion.choices[0].message.content);
+        
+        // Step 4: Combine AI diagnosis and weather data in the final response
+        res.json({ diagnosis: aiDiagnosis, weather: weather });
+
+    } catch (error) {
+        if (error.response && error.response.status === 404) {
+             return res.status(404).json({ error: `Could not find weather data for location: '${location}'. Please check the spelling.` });
+        }
+        console.error("Diagnosis API Error:", error);
+        res.status(500).json({ error: 'An internal error occurred.' });
+    }
+});
+
+// Marketplace and Profile routes...
 router.get('/marketplace', auth, async (req, res) => {
     try {
         const listings = await Listing.find().sort({ date: -1 });
