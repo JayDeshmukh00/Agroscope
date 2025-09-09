@@ -93,7 +93,7 @@ router.post('/chat', auth, async (req, res) => {
                 ...history,
                 { role: "user", content: message },
             ],
-            model: "llama3-8b-8192",
+            model: "llama-3.3-70b-versatile",
         });
 
         res.json({ reply: chatCompletion.choices[0]?.message?.content || "Sorry, I couldn't process that." });
@@ -168,7 +168,7 @@ router.post('/diagnose', auth, async (req, res) => {
                     content: prompt,
                 },
             ],
-            model: 'llama3-8b-8192',
+            model: 'llama-3.3-70b-versatile',
             response_format: { type: 'json_object' },
         });
 
